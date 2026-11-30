@@ -47,18 +47,18 @@ Operations are actions performed on a field or value, such as comparing values f
 
 You can combine multiple fields in the same filter object. They are joined with an implicit `and`, so all conditions must be true.
 
-| Operator  |                                              Description                                              |
-| :-------: | :---------------------------------------------------------------------------------------------------: |
-| `between` |                             Checks if a value is within a specific range                              |
-| `isNull`  |                                   Checks if a value is null or not                                    |
-|   `eq`    |                                    Checks that a value eq another.                                    |
-|   `ne`    |                             Checks that a value is not equal to another.                              |
-|   `gte`   |                        Checks that a value is greater than or equal to another                        |
-|   `gt`    |                              Checks that a value is greater than another                              |
-|   `lte`   |                         Checks that a value is less than or equal to another                          |
-|   `lt`    |                               Checks that a value is less than another                                |
-|   `in`    |                        Checks if a value is contained within a list of values                         |
-|   `nin`   | Checks if a value is not contained within a list of values. **Experimental shorthand to negate** `in` |
+| Operator  |                         Description                         |
+| :-------: | :---------------------------------------------------------: |
+| `between` |        Checks if a value is within a specific range         |
+| `isNull`  |              Checks if a value is null or not               |
+|   `eq`    |               Checks that a value eq another.               |
+|   `ne`    |        Checks that a value is not equal to another.         |
+|   `gte`   |   Checks that a value is greater than or equal to another   |
+|   `gt`    |         Checks that a value is greater than another         |
+|   `lte`   |    Checks that a value is less than or equal to another     |
+|   `lt`    |          Checks that a value is less than another           |
+|   `in`    |   Checks if a value is contained within a list of values    |
+|   `nin`   | Checks if a value is not contained within a list of values. |
 
 **Examples:**
 
