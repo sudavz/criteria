@@ -11,27 +11,15 @@ type StringAndNumberValid<T> = T extends string | number
   : never;
 
 export type ComparisonOperand<T> = Partial<{
+  /**
+   * @deprecated use `eq` instead
+   */
   equals: T;
+  /**
+   * @deprecated use `ne` instead
+   */
   diff: T;
-  /**
-   * Experimental alias to `equals` operator,
-   * aligned with the MongoDB syntax.
-   *
-   * @remarks
-   * This API is experimental: it may change or be removed without notice.
-   * Its formal inclusion is being considered to align with the MongoDB syntax.
-   * @experimental
-   */
   eq: T;
-  /**
-   * Experimental alias to `diff` operator,
-   * aligned with the MongoDB syntax.
-   *
-   * @remarks
-   * This API is experimental: it may change or be removed without notice.
-   * Its formal inclusion is being considered to align with the MongoDB syntax.
-   * @experimental
-   */
   ne: T;
   lte: StringAndNumberValid<T>;
   lt: StringAndNumberValid<T>;

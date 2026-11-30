@@ -19,8 +19,8 @@ import { Criteria } from '@criteria-ts/core';
 
 const criteria = Criteria.create({
   filter: {
-    firstName: { equals: 'Alan' },
-    lastName: { equals: 'Turing' },
+    firstName: { eq: 'Alan' },
+    lastName: { eq: 'Turing' },
   },
 });
 ```
@@ -51,10 +51,8 @@ You can combine multiple fields in the same filter object. They are joined with 
 | :-------: | :---------------------------------------------------------------------------------------------------: |
 | `between` |                             Checks if a value is within a specific range                              |
 | `isNull`  |                                   Checks if a value is null or not                                    |
-| `equals`  |                                  Checks that a value equals another                                   |
-|  `diff`   |                              Checks that a value is not equal to another                              |
-|   `eq`    |                Checks that a value equals another. **Experimental alias to** `equals`                 |
-|   `ne`    |             Checks that a value is not equal to another. **Experimental alias to** `diff`             |
+|   `eq`    |                                    Checks that a value eq another.                                    |
+|   `ne`    |                             Checks that a value is not equal to another.                              |
 |   `gte`   |                        Checks that a value is greater than or equal to another                        |
 |   `gt`    |                              Checks that a value is greater than another                              |
 |   `lte`   |                         Checks that a value is less than or equal to another                          |
@@ -66,7 +64,7 @@ You can combine multiple fields in the same filter object. They are joined with 
 
 ```typescript
 {
-  email: { equals: 'wtf@example.com' },
+  email: { eq: 'wtf@example.com' },
 }
 ```
 
@@ -113,7 +111,7 @@ You can combine multiple fields in the same filter object. They are joined with 
 ```typescript
 {
   and: [
-    { pilotName: { equals: 'alonso' } },
+    { pilotName: { eq: 'alonso' } },
     { finishPosition: { lte: 3 } },
   ],
 }
@@ -123,7 +121,7 @@ You can combine multiple fields in the same filter object. They are joined with 
 {
   or: [
     { username: { in: ['daana', 'blasteer'] } },
-    { role: { equals: 'maintainer' } },
+    { role: { eq: 'maintainer' } },
   ],
 }
 ```
@@ -132,8 +130,8 @@ You can combine multiple fields in the same filter object. They are joined with 
 {
   not: {
     or: [
-      { username: { equals: 'torlvals' } },
-      { username: { equals: 'robCMartin' } },
+      { username: { eq: 'torlvals' } },
+      { username: { eq: 'robCMartin' } },
     ],
   },
 }
@@ -225,7 +223,7 @@ const cursor: CursorPayload = [
 
 const postsCriteria = Criteria.create({
   filter: {
-    status: { equals: 'published' },
+    status: { eq: 'published' },
     topic: { in: ['programming', 'free-software'] },
     deletedAt: { isNull: true },
   },
