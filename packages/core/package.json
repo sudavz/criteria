@@ -52,7 +52,8 @@
   },
   "types": "./lib/index.d.ts",
   "exports": {
-    ".": "./lib/index.js"
+    ".": "./lib/index.js",
+    "./internal": "./lib/internal.js"
   },
   "publishConfig": {
     "access": "public"
