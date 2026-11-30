@@ -51,7 +51,7 @@ You can combine multiple fields in the same filter object. They are joined with 
 | :-------: | :---------------------------------------------------------: |
 | `between` |        Checks if a value is within a specific range         |
 | `isNull`  |              Checks if a value is null or not               |
-|   `eq`    |               Checks that a value eq another.               |
+|   `eq`    |          Checks that a value is equal to another.           |
 |   `ne`    |        Checks that a value is not equal to another.         |
 |   `gte`   |   Checks that a value is greater than or equal to another   |
 |   `gt`    |         Checks that a value is greater than another         |
