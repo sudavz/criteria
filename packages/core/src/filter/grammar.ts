@@ -31,12 +31,8 @@ export type ComparisonOperator = keyof ComparisonOperand<ValidValueTypes>;
 
 export type InOperand = Partial<{
   /**
-   * Experimental shorthand to negate an `in` expression,
+   * Shorthand to negate an `in` expression,
    * aligned with the MongoDB syntax.
-   *
-   * @remarks
-   * This API is experimental: it may change or be removed without notice.
-   * Its formal inclusion is being considered to align with the MongoDB syntax.
    *
    * @example
    * ```ts
@@ -52,8 +48,6 @@ export type InOperand = Partial<{
    *   y: { nin: [1, 2, 3, 4] },
    * }
    * ```
-   *
-   * @experimental
    */
   nin: ArrayExpression;
   in: ArrayExpression;
