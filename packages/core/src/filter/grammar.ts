@@ -11,54 +11,46 @@ type StringAndNumberValid<T> = T extends string | number
   : never;
 
 export type ComparisonOperand<T> = Partial<{
-  /**
-   * @deprecated use `eq` instead
-   */
-  equals: T;
-  /**
-   * @deprecated use `ne` instead
-   */
-  diff: T;
-  eq: T;
-  ne: T;
-  lte: StringAndNumberValid<T>;
-  lt: StringAndNumberValid<T>;
-  gte: StringAndNumberValid<T>;
-  gt: StringAndNumberValid<T>;
+  $eq: T;
+  $ne: T;
+  $lte: StringAndNumberValid<T>;
+  $lt: StringAndNumberValid<T>;
+  $gte: StringAndNumberValid<T>;
+  $gt: StringAndNumberValid<T>;
 }>;
 
 export type ComparisonOperator = keyof ComparisonOperand<ValidValueTypes>;
 
 export type InOperand = Partial<{
   /**
-   * Shorthand to negate an `in` expression,
+   * Shorthand to negate an `$in` expression,
    * aligned with the MongoDB syntax.
    *
    * @example
    * ```ts
-   * // with not/in
+   * // with $not and $in
    * {
-   *   not: {
-   *     y: { in: [1, 2, 3, 4] },
+   *   $not: {
+   *     y: { $in: [1, 2, 3, 4] },
    *   },
    * }
    *
-   * // equivalent with nin
+   * // equivalent with $nin
    * {
-   *   y: { nin: [1, 2, 3, 4] },
+   *   y: { $nin: [1, 2, 3, 4] },
    * }
    * ```
    */
-  nin: ArrayExpression;
-  in: ArrayExpression;
+  $nin: ArrayExpression;
+  $in: ArrayExpression;
 }>;
 
 export interface IsNullOperand {
-  isNull: boolean;
+  $isNull: boolean;
 }
 
 export interface BetweenOperand<T> {
-  between: [T, T];
+  $between: [T, T];
 }
 
 export type RightSideOperand<T> = Partial<
@@ -77,14 +69,14 @@ export type ExpressionWithBooleanReturn<T> =
   OperationFieldExpression<T> | LogicalExpression<T> | NotExpression<T>;
 
 export type LogicalExpression<T> = Partial<{
-  and: ExpressionWithBooleanReturn<T>[];
-  or: ExpressionWithBooleanReturn<T>[];
+  $and: ExpressionWithBooleanReturn<T>[];
+  $or: ExpressionWithBooleanReturn<T>[];
 }>;
 
 export type LogicalOperator = keyof LogicalExpression<ValidValueTypes>;
 
 export interface NotExpression<T> {
-  not: ExpressionWithBooleanReturn<T>;
+  $not: ExpressionWithBooleanReturn<T>;
 }
 
 export type DefaultExpressionType<T = string> = Record<
