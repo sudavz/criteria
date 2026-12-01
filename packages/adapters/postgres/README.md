@@ -26,9 +26,9 @@ type Book = {
 
 const criteria = Criteria.create<Book>({
   filter: {
-    author: { eq: 'Ursula K. Le Guin' },
-    rate: { gte: 4 },
-    status: { in: ['published', 'active'] },
+    author: { $eq: 'Ursula K. Le Guin' },
+    rate: { $gte: 4 },
+    status: { $in: ['published', 'active'] },
   },
   orderBy: { rate: 'DESC' },
   limit: 10,

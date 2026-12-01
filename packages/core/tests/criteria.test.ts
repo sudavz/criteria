@@ -9,7 +9,7 @@ describe('Criteria', () => {
   it('should create a Criteria object', () => {
     const criteria: Criteria = Criteria.create({
       filter: {
-        and: [{ username: { equals: 'suanfansoon' } }, { age: { gt: 25 } }],
+        $and: [{ username: { $eq: 'suanfansoon' } }, { age: { $gt: 25 } }],
       },
       pagination: Pagination.byPage(23),
       limit: 23,
@@ -67,7 +67,7 @@ describe('Criteria', () => {
   it('should create a Criteria object with only expression filters', () => {
     const criteria: Criteria = Criteria.create({
       filter: {
-        mood: { equals: 'push it to the limit !!' },
+        mood: { $eq: 'push it to the limit !!' },
       },
     });
 

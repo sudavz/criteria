@@ -17,22 +17,20 @@ const mapComparisonOperator: Record<
   Grammar.ComparisonOperator,
   Ast.NodeComparisonOperator
 > = {
-  equals: '==',
-  diff: '!=',
-  eq: '==',
-  ne: '!=',
-  gt: '>',
-  lt: '<',
-  gte: '>=',
-  lte: '<=',
+  $eq: '==',
+  $ne: '!=',
+  $gt: '>',
+  $lt: '<',
+  $gte: '>=',
+  $lte: '<=',
 };
 
 const mapLogicalOperator: Record<
   Grammar.LogicalOperator,
   Ast.NodeLogicalOperator
 > = {
-  and: '&&',
-  or: '||',
+  $and: '&&',
+  $or: '||',
 };
 
 const nodesWithBooleanReturn = new Set<string>([
@@ -126,7 +124,7 @@ export default function filterParser<
     for (const key of keys) {
       // Logic operators
 
-      if (key === 'and' || key === 'or') {
+      if (key === '$and' || key === '$or') {
         const expressionsInput = (input as Grammar.LogicalExpression<T>)[key];
 
         if (!Array.isArray(expressionsInput))
@@ -161,8 +159,8 @@ export default function filterParser<
 
       // Not expression
 
-      if (key === 'not') {
-        const expressionInput = (input as Grammar.NotExpression<T>)['not'];
+      if (key === '$not') {
+        const expressionInput = (input as Grammar.NotExpression<T>)['$not'];
 
         const expression = parse(expressionInput, recursionDepth + 1);
 
@@ -210,10 +208,10 @@ export default function filterParser<
           }
 
           if (
-            (operator === 'gt' ||
-              operator === 'gte' ||
-              operator === 'lt' ||
-              operator === 'lte') &&
+            (operator === '$gt' ||
+              operator === '$gte' ||
+              operator === '$lt' ||
+              operator === '$lte') &&
             typeof expressionInput !== 'number' &&
             typeof expressionInput !== 'string'
           ) {
@@ -233,7 +231,7 @@ export default function filterParser<
         }
 
         // In expression
-        if (operator === 'in' || operator === 'nin') {
+        if (operator === '$in' || operator === '$nin') {
           const arrayInput = operation[operator];
 
           if (!Array.isArray(arrayInput) || arrayInput.length === 0) {
@@ -253,12 +251,12 @@ export default function filterParser<
           }
           const inNode = buildInNode(buildFieldNode(key), arrayNode);
 
-          rootNodes.push(operator === 'nin' ? buildNotNode(inNode) : inNode);
+          rootNodes.push(operator === '$nin' ? buildNotNode(inNode) : inNode);
           continue;
         }
 
         // IsNull expression
-        if (operator === 'isNull') {
+        if (operator === '$isNull') {
           const isNullValue = operation[operator];
 
           if (typeof isNullValue !== 'boolean') {
@@ -275,7 +273,7 @@ export default function filterParser<
         }
 
         // Between expression
-        if (operator === 'between') {
+        if (operator === '$between') {
           const betweenValue = operation[operator];
 
           if (!Array.isArray(betweenValue) || betweenValue.length !== 2) {

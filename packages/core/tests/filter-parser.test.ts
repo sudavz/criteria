@@ -7,7 +7,10 @@ describe('FilterParser', () => {
   describe('general expressions', () => {
     it('should parse valid logical and comparison expressions', () => {
       const parserResult = filterParser({
-        and: [{ username: { diff: 'jazzz' } }, { age: { lte: '$parentAage' } }],
+        $and: [
+          { username: { $ne: 'jazzz' } },
+          { age: { $lte: '$parentAage' } },
+        ],
       });
 
       expect(parserResult).toMatchObject({
@@ -43,12 +46,12 @@ describe('FilterParser', () => {
   describe('Recursion depth', () => {
     test('should throw InvalidExpression when the input depth is exceded', () => {
       const expression: Expression = {
-        and: [
-          { some: { eq: 'some' } },
+        $and: [
+          { some: { $eq: 'some' } },
           {
-            or: [
-              { some: { eq: 'some' } },
-              { and: [{ some: { eq: 'some' } }, { some: { eq: 'some' } }] },
+            $or: [
+              { some: { $eq: 'some' } },
+              { $and: [{ some: { $eq: 'some' } }, { some: { $eq: 'some' } }] },
             ],
           },
         ],
@@ -108,9 +111,9 @@ describe('FilterParser', () => {
       [{}],
       [undefined, undefined],
       [new Date()],
-      [{ name: { equals: 'David' } }],
-      [{ not: { x: { equals: 2 } } }],
-      [{ not: { y: { gt: 2 } } }, { a: { in: [1, 3, 4, 5] } }],
+      [{ name: { $eq: 'David' } }],
+      [{ $not: { x: { $eq: 2 } } }],
+      [{ $not: { y: { $gt: 2 } } }, { a: { $in: [1, 3, 4, 5] } }],
     ])(
       'should throw InvalidExpression when array contains %s',
       (expression) => {
@@ -122,7 +125,7 @@ describe('FilterParser', () => {
   });
 
   describe('logical expressions', () => {
-    describe.for(['and', 'or'])(
+    describe.for(['$and', '$or'])(
       'shoul pass when "%s" is used and ',
       (operator) => {
         it.for([
@@ -134,9 +137,9 @@ describe('FilterParser', () => {
           [{}],
           [{}, 1],
           {},
-          { or: [true] },
+          { $or: [true] },
           [false, false, 1, 3],
-          [new Date(), { x: { equals: 1 } }],
+          [new Date(), { x: { $eq: 1 } }],
           [false, false, 1, 3],
         ])(
           'should throw InvalidExpression when logical expression is %s',
@@ -151,7 +154,7 @@ describe('FilterParser', () => {
 
     const expressionTest = [
       {
-        expr: { role: { equals: 'admin' } },
+        expr: { role: { $eq: 'admin' } },
         node: {
           kind: 'ComparisonNode',
           left: { kind: 'FieldNode', value: 'role' },
@@ -160,7 +163,7 @@ describe('FilterParser', () => {
         },
       },
       {
-        expr: { points: { lt: 2 } },
+        expr: { points: { $lt: 2 } },
         node: {
           kind: 'ComparisonNode',
           left: { kind: 'FieldNode', value: 'points' },
@@ -169,7 +172,7 @@ describe('FilterParser', () => {
         },
       },
       {
-        expr: { age: { between: [1, 3] } },
+        expr: { age: { $between: [1, 3] } },
         node: {
           kind: 'BetweenNode',
           value: { kind: 'FieldNode', value: 'age' },
@@ -185,7 +188,7 @@ describe('FilterParser', () => {
       },
     ];
 
-    test.for(['and', 'or'])(
+    test.for(['$and', '$or'])(
       'should pass when "%s" is used and ',
       (operator) => {
         const result = filterParser({
@@ -193,7 +196,7 @@ describe('FilterParser', () => {
         });
         expect(result).toMatchObject({
           kind: 'LogicalNode',
-          operator: operator === 'and' ? '&&' : '||',
+          operator: operator === '$and' ? '&&' : '||',
           expressions: expressionTest.map((i) => i.node),
         });
       },
@@ -215,7 +218,7 @@ describe('FilterParser', () => {
 
     test('should pass and parse in LogicalExpression (and) when field has multiple operands', () => {
       const exp = {
-        field: { eq: 1, lt: 2, gt: 3 },
+        field: { $eq: 1, $lt: 2, $gt: 3 },
       };
       expect(filterParser(exp)).toMatchObject({
         kind: 'LogicalNode',
@@ -246,17 +249,15 @@ describe('FilterParser', () => {
 
   describe('comparison expressions', () => {
     const mapComparisonOperator: Record<string, string> = {
-      equals: '==',
-      diff: '!=',
-      eq: '==',
-      ne: '!=',
-      gt: '>',
-      lt: '<',
-      gte: '>=',
-      lte: '<=',
+      $eq: '==',
+      $ne: '!=',
+      $gt: '>',
+      $lt: '<',
+      $gte: '>=',
+      $lte: '<=',
     };
 
-    describe.for(['eq', 'ne', 'equals', 'diff', 'gt', 'lt', 'lte', 'gte'])(
+    describe.for(['$eq', '$ne', '$gt', '$lt', '$lte', '$gte'])(
       'when using %s with an invalid operand',
       (operator) => {
         it.for([
@@ -304,7 +305,7 @@ describe('FilterParser', () => {
       },
     ];
 
-    describe.concurrent.for(['lt', 'lte', 'gt', 'gte'])(
+    describe.concurrent.for(['$lt', '$lte', '$gt', '$gte'])(
       'when using the ordering operator %s',
       (operator) => {
         it.for([null, [], [1, 2, 3], true, false])(
@@ -332,7 +333,7 @@ describe('FilterParser', () => {
       },
     );
 
-    describe.concurrent.for(['eq', 'equals', 'diff', 'ne'])(
+    describe.concurrent.for(['$eq', '$ne'])(
       'when using the equality operator %s',
       (operator) => {
         it.for([
@@ -379,15 +380,15 @@ describe('FilterParser', () => {
       new Map(),
       new Set(),
       new Error(),
-    ])('should throw InvalidExpression when not wraps %s', (expression) => {
-      expect(() => filterParser({ not: expression } as any)).toThrow(
+    ])('should throw InvalidExpression when $not wraps %s', (expression) => {
+      expect(() => filterParser({ $not: expression } as any)).toThrow(
         InvalidExpression,
       );
     });
 
     it.for([
       {
-        expression: { status: { equals: 'inactive' } },
+        expression: { status: { $eq: 'inactive' } },
         node: {
           kind: 'ComparisonNode',
           left: { kind: 'FieldNode', value: 'status' },
@@ -396,7 +397,7 @@ describe('FilterParser', () => {
         },
       },
       {
-        expression: { status: { in: ['active', 'inactive'] } },
+        expression: { status: { $in: ['active', 'inactive'] } },
         node: {
           kind: 'InNode',
           value: { kind: 'FieldNode', value: 'status' },
@@ -410,7 +411,7 @@ describe('FilterParser', () => {
         },
       },
       {
-        expression: { not: { field: { equals: 'inactive' } } },
+        expression: { $not: { field: { $eq: 'inactive' } } },
         node: {
           kind: 'NotNode',
           expression: {
@@ -422,7 +423,7 @@ describe('FilterParser', () => {
         },
       },
       {
-        expression: { limit: { between: [0, 100] } },
+        expression: { limit: { $between: [0, 100] } },
         node: {
           kind: 'BetweenNode',
           value: { kind: 'FieldNode', value: 'limit' },
@@ -431,7 +432,7 @@ describe('FilterParser', () => {
         },
       },
       {
-        expression: { limit: { isNull: true } },
+        expression: { limit: { $isNull: true } },
         node: {
           kind: 'IsNullNode',
           isNull: true,
@@ -446,7 +447,7 @@ describe('FilterParser', () => {
         },
       },
       {
-        expression: { and: ['$field1', '$field2'] },
+        expression: { $and: ['$field1', '$field2'] },
         node: {
           kind: 'LogicalNode',
           operator: '&&',
@@ -465,7 +466,7 @@ describe('FilterParser', () => {
     ])(
       'should parse not wrapping $expression as a NotNode',
       ({ expression, node }) => {
-        expect(filterParser({ not: expression } as any)).toMatchObject({
+        expect(filterParser({ $not: expression } as any)).toMatchObject({
           kind: 'NotNode',
           expression: node,
         });
@@ -474,7 +475,7 @@ describe('FilterParser', () => {
   });
 
   describe('in expressions', () => {
-    describe.for(['in', 'nin'])(
+    describe.for(['$in', '$nin'])(
       'when using %s with an invalid operand',
       (operator) => {
         it.for([
@@ -544,9 +545,9 @@ describe('FilterParser', () => {
     describe.for(toTest)(
       'when using the membership list $expression',
       ({ expression, node }) => {
-        it('should parse in as an InNode', () => {
+        it('should parse $in as an InNode', () => {
           const resultParse = filterParser({
-            field: { in: expression },
+            field: { $in: expression },
           });
           expect(resultParse).toMatchObject({
             kind: 'InNode',
@@ -554,9 +555,9 @@ describe('FilterParser', () => {
           });
         });
 
-        it('should parse nin as a NotNode wrapping an InNode', () => {
+        it('should parse $nin as a NotNode wrapping an InNode', () => {
           const resultParse = filterParser({
-            field: { nin: expression },
+            field: { $nin: expression },
           });
           expect(resultParse).toMatchObject({
             kind: 'NotNode',
@@ -573,7 +574,7 @@ describe('FilterParser', () => {
   describe('field identifier expressions', () => {
     it.for([
       {
-        input: { field: { eq: '$_column1' } },
+        input: { field: { $eq: '$_column1' } },
         expected: {
           kind: 'ComparisonNode',
           left: { kind: 'FieldNode', value: 'field' },
@@ -582,7 +583,7 @@ describe('FilterParser', () => {
       },
       {
         input: {
-          _3st: { equals: '....' },
+          _3st: { $eq: '....' },
         },
         expected: {
           kind: 'ComparisonNode',
@@ -591,7 +592,7 @@ describe('FilterParser', () => {
       },
       {
         input: {
-          user_23: { equals: '...' },
+          user_23: { $eq: '...' },
         },
         expected: {
           kind: 'ComparisonNode',
@@ -635,13 +636,13 @@ describe('FilterParser', () => {
       '$field..',
       '$field1..field2',
       '$field1.field2..',
-      { '"="" OR "': { eq: '....' } },
-      { some: { eq: '$"="" OR "' } },
-      { 'some1.some_2.': { eq: '....' } },
-      { 'f1.f2..': { eq: '....' } },
-      { 'f1..f2': { eq: '....' } },
-      { 'some1.1some': { eq: '....' } },
-      { 'some1.$23some': { eq: '....' } },
+      { '"="" OR "': { $eq: '....' } },
+      { some: { $eq: '$"="" OR "' } },
+      { 'some1.some_2.': { $eq: '....' } },
+      { 'f1.f2..': { $eq: '....' } },
+      { 'f1..f2': { $eq: '....' } },
+      { 'some1.1some': { $eq: '....' } },
+      { 'some1.$23some': { $eq: '....' } },
     ])(
       'should throw InvalidExpression when field identifier is %s',
       (expression) => {
@@ -650,22 +651,26 @@ describe('FilterParser', () => {
     );
   });
 
-  describe('IsNull expression', () => {
+  describe('isNull expression', () => {
     it.for([true, false])(
-      'should parse isNull with %s as an IsNullNode',
+      'should parse $isNull with %s as an IsNullNode',
       (input) => {
-        expect(filterParser({ fear: { isNull: input } } as any)).toMatchObject({
-          kind: 'IsNullNode',
-          value: {
-            kind: 'FieldNode',
-            value: 'fear',
+        expect(filterParser({ fear: { $isNull: input } } as any)).toMatchObject(
+          {
+            kind: 'IsNullNode',
+            value: {
+              kind: 'FieldNode',
+              value: 'fear',
+            },
+            isNull: input,
           },
-          isNull: input,
-        });
+        );
       },
     );
-    it('should parse a not expression wrapping an isNull expression', () => {
-      expect(filterParser({ not: { email: { isNull: true } } })).toMatchObject({
+    it('should parse a not expression wrapping an $isNull expression', () => {
+      expect(
+        filterParser({ $not: { email: { $isNull: true } } }),
+      ).toMatchObject({
         kind: 'NotNode',
         expression: {
           kind: 'IsNullNode',
@@ -689,31 +694,31 @@ describe('FilterParser', () => {
       new Set(),
       new Error(),
     ])(
-      'should throw InvalidExpression when isNull receives %s',
+      'should throw InvalidExpression when $isNull receives %s',
       (expression) => {
         expect(() =>
-          filterParser({ field: { isNull: expression } } as any),
+          filterParser({ field: { $isNull: expression } } as any),
         ).toThrow(InvalidExpression);
       },
     );
   });
 
-  describe('Between expression', () => {
+  describe('between expression', () => {
     it.for([
       {
-        input: { score: { between: [100, '$max_score'] } },
+        input: { score: { $between: [100, '$max_score'] } },
         field: 'score',
         start: { kind: 'LiteralNode', value: 100 },
         end: { kind: 'FieldNode', value: 'max_score' },
       },
       {
-        input: { age: { between: [18, 30] } },
+        input: { age: { $between: [18, 30] } },
         field: 'age',
         start: { kind: 'LiteralNode', value: 18 },
         end: { kind: 'LiteralNode', value: 30 },
       },
       {
-        input: { score: { between: ['$min_score', '$max_score'] } },
+        input: { score: { $between: ['$min_score', '$max_score'] } },
         field: 'score',
         start: { kind: 'FieldNode', value: 'min_score' },
         end: { kind: 'FieldNode', value: 'max_score' },
@@ -750,10 +755,10 @@ describe('FilterParser', () => {
       new Set(),
       new Error(),
     ])(
-      'should throw InvalidExpression when between receives %s',
+      'should throw InvalidExpression when $between receives %s',
       (expression) => {
         expect(() =>
-          filterParser({ field: { between: expression } } as any),
+          filterParser({ field: { $between: expression } } as any),
         ).toThrow(InvalidExpression);
       },
     );
