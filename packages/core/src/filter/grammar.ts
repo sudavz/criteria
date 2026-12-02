@@ -71,6 +71,27 @@ export type ExpressionWithBooleanReturn<T> =
 export type LogicalExpression<T> = Partial<{
   $and: ExpressionWithBooleanReturn<T>[];
   $or: ExpressionWithBooleanReturn<T>[];
+  /**
+   * Shorthand to negate an `$or` expression,
+   * aligned with the MongoDB syntax.
+   * Requires at least two expressions.
+   *
+   * @example
+   * ```ts
+   * // with $not and $or
+   * {
+   *   $not: {
+   *     $or: [{ a: { $eq: 1 } }, { b: { $eq: 2 } }],
+   *   },
+   * }
+   *
+   * // equivalent with $nor
+   * {
+   *   $nor: [{ a: { $eq: 1 } }, { b: { $eq: 2 } }],
+   * }
+   * ```
+   */
+  $nor: ExpressionWithBooleanReturn<T>[];
 }>;
 
 export type LogicalOperator = keyof LogicalExpression<ValidValueTypes>;

@@ -125,8 +125,8 @@ describe('FilterParser', () => {
   });
 
   describe('logical expressions', () => {
-    describe.for(['$and', '$or'])(
-      'shoul pass when "%s" is used and ',
+    describe.for(['$and', '$or', '$nor'])(
+      'when using %s with an invalid operand',
       (operator) => {
         it.for([
           undefined,
@@ -134,13 +134,17 @@ describe('FilterParser', () => {
           [null],
           [undefined],
           [],
+          [{ role: { $eq: 'admin' } }],
           [{}],
           [{}, 1],
           {},
           { $or: [true] },
           [false, false, 1, 3],
           [new Date(), { x: { $eq: 1 } }],
-          [false, false, 1, 3],
+          [{ role: { $eq: 'admin' } }, 1],
+          [{ role: { $eq: 'admin' } }, [1, 2]],
+          new Set(),
+          new Map(),
         ])(
           'should throw InvalidExpression when logical expression is %s',
           (input) => {
@@ -201,6 +205,42 @@ describe('FilterParser', () => {
         });
       },
     );
+
+    test('should parse $nor as a NotNode wrapping a LogicalNode', () => {
+      const result = filterParser({
+        $nor: expressionTest.map((i) => i.expr),
+      } as any);
+      expect(result).toMatchObject({
+        kind: 'NotNode',
+        expression: {
+          kind: 'LogicalNode',
+          operator: '||',
+          expressions: expressionTest.map((i) => i.node),
+        },
+      });
+    });
+
+    test('should parse $nor combined with other keys as an implicit LogicalNode (and)', () => {
+      const result = filterParser({
+        $nor: [expressionTest[0].expr, expressionTest[1].expr],
+        ...expressionTest[2].expr,
+      } as any);
+      expect(result).toMatchObject({
+        kind: 'LogicalNode',
+        operator: '&&',
+        expressions: [
+          {
+            kind: 'NotNode',
+            expression: {
+              kind: 'LogicalNode',
+              operator: '||',
+              expressions: [expressionTest[0].node, expressionTest[1].node],
+            },
+          },
+          expressionTest[2].node,
+        ],
+      });
+    });
 
     test('should pass and parse in LogicalExpression (and) when input has multiple keys', () => {
       expect(

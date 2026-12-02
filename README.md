@@ -100,11 +100,12 @@ You can combine multiple fields in the same filter object. They are joined with 
 
 #### Logical Operators
 
-| Operator |                  Description                  |
-| :------: | :-------------------------------------------: |
-|  `$and`  |    Evaluates that all conditions are true     |
-|  `$or`   | Evaluates that at least one condition is true |
-|  `$not`  |             Negates an expression             |
+| Operator |                  Description                   |
+| :------: | :--------------------------------------------: |
+|  `$and`  |     Evaluates that all conditions are true     |
+|  `$or`   | Evaluates that at least one condition is true  |
+|  `$nor`  | Evaluates that none of the conditions are true |
+|  `$not`  |             Negates an expression              |
 
 **Examples:**
 
@@ -122,6 +123,15 @@ You can combine multiple fields in the same filter object. They are joined with 
   $or: [
     { username: { $in: ['daana', 'blasteer'] } },
     { role: { $eq: 'maintainer' } },
+  ],
+}
+```
+
+```typescript
+{
+  $nor: [
+    { status: { $eq: 'archived' } },
+    { deletedAt: { $isNull: false } },
   ],
 }
 ```

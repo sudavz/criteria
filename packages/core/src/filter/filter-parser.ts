@@ -31,6 +31,7 @@ const mapLogicalOperator: Record<
 > = {
   $and: '&&',
   $or: '||',
+  $nor: '||',
 };
 
 const nodesWithBooleanReturn = new Set<string>([
@@ -124,7 +125,7 @@ export default function filterParser<
     for (const key of keys) {
       // Logic operators
 
-      if (key === '$and' || key === '$or') {
+      if (key === '$and' || key === '$or' || key === '$nor') {
         const expressionsInput = (input as Grammar.LogicalExpression<T>)[key];
 
         if (!Array.isArray(expressionsInput))
@@ -153,7 +154,13 @@ export default function filterParser<
           expressions.push(expression);
         }
 
-        rootNodes.push(buildLogicalNode(mapLogicalOperator[key], expressions));
+        const logicalNode: Ast.LogicalNode = buildLogicalNode(
+          mapLogicalOperator[key],
+          expressions,
+        );
+        rootNodes.push(
+          key === '$nor' ? buildNotNode(logicalNode) : logicalNode,
+        );
         continue;
       }
 
