@@ -2,6 +2,13 @@
   "name": "@criteria-ts/postgres-adapter",
   "version": "0.1.0-alpha.0",
   "description": "Adapter to translate from Criteria to PostgresSql",
+  "license": "MIT",
+  "author": "David Suarez sudavz@proton.me",
+  "homepage": "https://github.com/sudavz/criteria",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sudavz/criteria.git"
+  },
   "scripts": {
     "build:check": "tsc --noEmit",
     "build:prod": "tsc",
@@ -13,8 +20,11 @@
   "files": [
     "lib",
     "LICENSE",
-    "README"
+    "README.md"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "types": "./lib/index.d.ts",
   "exports": {
     ".": "./lib/index.js"
@@ -30,10 +40,10 @@
   "type": "module",
   "private": false,
   "peerDependencies": {
-    "@criteria-ts/core": "^0.1.0-alpha.14"
+    "@criteria-ts/core": "^0.1.0-alpha.16"
   },
   "devDependencies": {
-    "@criteria-ts/core": "^0.1.0-alpha.14",
+    "@criteria-ts/core": "^0.1.0-alpha.16",
     "@types/pg": "^8.23.1",
     "pg": "^8.23.1"
   }
