@@ -1,11 +1,11 @@
 import * as Ast from './ast.js';
-import { Visitor } from './visitor.js';
+import { AstVisitor } from './ast-visitor.js';
 
 export function buildLiteralNode(value: Ast.LiteralValue): Ast.LiteralNode {
   const obj: Ast.LiteralNode = {
     kind: 'LiteralNode',
     value,
-    accept: <T>(visitor: Visitor<T>) => visitor.visitLiteralNode(obj),
+    accept: <T>(astVisitor: AstVisitor<T>) => astVisitor.visitLiteralNode(obj),
   };
   return Object.freeze(obj);
 }
@@ -20,7 +20,8 @@ export function buildComparisonNode(
     left,
     operator,
     right,
-    accept: <T>(visitor: Visitor<T>) => visitor.visitComparisonNode(obj),
+    accept: <T>(astVisitor: AstVisitor<T>) =>
+      astVisitor.visitComparisonNode(obj),
   };
   return Object.freeze(obj);
 }
@@ -33,7 +34,7 @@ export function buildLogicalNode(
     kind: 'LogicalNode',
     operator,
     expressions: Object.freeze(expressions),
-    accept: <T>(visitor: Visitor<T>) => visitor.visitLogicalNode(obj),
+    accept: <T>(astVisitor: AstVisitor<T>) => astVisitor.visitLogicalNode(obj),
   };
   return Object.freeze(obj);
 }
@@ -44,7 +45,7 @@ export function buildNotNode(
   const obj: Ast.NotNode = {
     kind: 'NotNode',
     expression,
-    accept: <T>(visitor: Visitor<T>) => visitor.visitNotNode(obj),
+    accept: <T>(astVisitor: AstVisitor<T>) => astVisitor.visitNotNode(obj),
   };
   return Object.freeze(obj);
 }
@@ -53,7 +54,7 @@ export function buildArrayNode(items: Ast.ArrayNode['items']): Ast.ArrayNode {
   const obj: Ast.ArrayNode = {
     kind: 'ArrayNode',
     items: Object.freeze(items),
-    accept: <T>(visitor: Visitor<T>) => visitor.visitArrayNode(obj),
+    accept: <T>(astVisitor: AstVisitor<T>) => astVisitor.visitArrayNode(obj),
   };
   return Object.freeze(obj);
 }
@@ -66,7 +67,7 @@ export function buildInNode(
     kind: 'InNode',
     arrayExpression,
     value,
-    accept: <T>(visitor: Visitor<T>) => visitor.visitInNode(obj),
+    accept: <T>(astVisitor: AstVisitor<T>) => astVisitor.visitInNode(obj),
   };
   return Object.freeze(obj);
 }
@@ -75,7 +76,7 @@ export function buildFieldNode(value: string): Ast.FieldNode {
   const obj: Ast.FieldNode = {
     kind: 'FieldNode',
     value,
-    accept: <T>(visitor: Visitor<T>) => visitor.visitFieldNode(obj),
+    accept: <T>(astVisitor: AstVisitor<T>) => astVisitor.visitFieldNode(obj),
   };
   return Object.freeze(obj);
 }
@@ -88,7 +89,7 @@ export function buildIsNullNode(
     kind: 'IsNullNode',
     isNull,
     value,
-    accept: <T>(visitor: Visitor<T>) => visitor.visitIsNullNode(obj),
+    accept: <T>(astVisitor: AstVisitor<T>) => astVisitor.visitIsNullNode(obj),
   };
   return Object.freeze(obj);
 }
@@ -103,7 +104,7 @@ export function buildBetweenNode(
     value,
     end,
     start,
-    accept: <T>(visitor: Visitor<T>) => visitor.visitBetweenNode(obj),
+    accept: <T>(astVisitor: AstVisitor<T>) => astVisitor.visitBetweenNode(obj),
   };
   return Object.freeze(obj);
 }

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Ast, Visitor } from '../src';
+import { Ast, AstVisitor } from '../src';
 import {
   buildArrayNode,
   buildBetweenNode,
@@ -12,7 +12,7 @@ import {
   buildNotNode,
 } from '../src/filter/node-builders';
 
-describe('Visitor suit test', () => {
+describe('Ast visitor suit test', () => {
   const visitLiteralNode = vi.fn(
     (literalNode: Ast.LiteralNode) => literalNode.kind,
   );
@@ -40,7 +40,7 @@ describe('Visitor suit test', () => {
     (betweenNode: Ast.BetweenNode) => betweenNode.kind,
   );
 
-  const visitorTest: Visitor<string> = {
+  const astVisitorTest: AstVisitor<string> = {
     visitLiteralNode,
     visitFieldNode,
     visitLogicalNode,
@@ -135,7 +135,7 @@ describe('Visitor suit test', () => {
   ];
 
   it.for(input)('should pass with $description', ({ node, visitMethod }) => {
-    expect(node.accept(visitorTest)).toEqual(node.kind);
+    expect(node.accept(astVisitorTest)).toEqual(node.kind);
     expect(() => node.accept({} as any)).toThrow(TypeError);
     expect(visitMethod).toHaveBeenCalledOnce();
     expect(visitMethod).toHaveBeenCalledWith(node);

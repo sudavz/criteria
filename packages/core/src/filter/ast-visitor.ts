@@ -10,7 +10,7 @@ import {
   NotNode,
 } from './ast.js';
 
-export interface Visitor<T = void> {
+export interface AstVisitor<T = void> {
   visitLiteralNode(literalNode: LiteralNode): T;
   visitNotNode(notNode: NotNode): T;
   visitComparisonNode(comparisonNode: ComparisonNode): T;

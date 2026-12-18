@@ -1,4 +1,4 @@
-import { Visitor } from './visitor.js';
+import { AstVisitor } from './ast-visitor.js';
 
 export type LiteralValue = number | string | boolean | null;
 
@@ -8,7 +8,7 @@ export type NodeComparisonOperator = '==' | '!=' | '>' | '<' | '>=' | '<=';
 
 export interface Node {
   kind: string;
-  accept: <K = void>(visitor: Visitor<K>) => K;
+  accept: <K = void>(astVisitor: AstVisitor<K>) => K;
 }
 
 export interface LiteralNode extends Node {
