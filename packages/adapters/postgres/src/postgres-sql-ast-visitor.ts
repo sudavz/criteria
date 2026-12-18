@@ -1,4 +1,4 @@
-import { Ast, Visitor } from '@criteria-ts/core';
+import { Ast, AstVisitor } from '@criteria-ts/core';
 
 const mapComparisonOperatorsToSql: Record<Ast.NodeComparisonOperator, string> =
   {
@@ -37,7 +37,7 @@ const withoutWrap = new Set<string>([
 
 export type ResolveField = (field: string) => string;
 
-export class PostgresSQLAstVisitor implements Visitor<string> {
+export class PostgresSQLAstVisitor implements AstVisitor<string> {
   constructor(
     readonly valuesParams: unknown[] = [],
     readonly resolveField?: ResolveField,
