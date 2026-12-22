@@ -231,12 +231,6 @@ Output:
 |      `$not`       | `NOT (...)`               |
 |      `$nor`       | `NOT (... OR ...)`        |
 
-### Literal text matching
-
-Pass a non-empty string to `$contains`, `$startsWith`, or `$endsWith`. The adapter uses `COLLATE "C"` for case-sensitive and accent-sensitive matching on text columns.
-
-The adapter adds wildcards to the bound parameter and escapes literal `%`, `_`, and `!` with `ESCAPE '!'`. For example, searching for `50%` with `$contains` binds `%50!%%`. The percent sign after `50` must appear in the stored text.
-
 ## API
 
 ### `postgresSqlAdapter(criteria, options?)`
