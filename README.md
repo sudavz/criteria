@@ -43,7 +43,7 @@ Operations are actions performed on a field or value, such as comparing values f
 }
 ```
 
-> **Note:** To reference another field as a value, prefix the string with `$`, e.g., `"$username"`
+For comparisons, prefix a field reference with `$`, as in `"$username"`. The three text operators always treat their input as literal text, including a leading `$`.
 
 You can combine multiple fields in the same filter object. They are joined with an implicit AND, so all conditions must be true.
 
@@ -59,6 +59,11 @@ You can combine multiple fields in the same filter object. They are joined with 
 |   `$lt`    |          Checks that a value is less than another          |
 |   `$in`    |   Checks if a value is contained within a list of values   |
 |   `$nin`   | Checks if a value is not contained within a list of values |
+| `$contains` | Matches text anywhere in the field |
+| `$startsWith` | Matches text at the beginning of the field |
+| `$endsWith` | Matches text at the end of the field |
+
+Text operators accept a non-empty string and preserve whitespace. Matching is case-sensitive and accent-sensitive. For example, `report.pdf` starts with `report`, contains `port`, and ends with `.pdf`.
 
 **Examples:**
 
@@ -248,13 +253,16 @@ const postsCriteria = Criteria.create({
 
 Filter expressions are parsed into an Abstract Syntax Tree (AST) composed of strongly-typed nodes. Each node implements the double-dispatch `accept` method to support AST traversal, interpretation, and transformation into target query formats (such as SQL or query dialect generators).
 
-The `Visitor<T>` interface defines visit methods for each AST node:
+**Breaking change for adapter authors.** Implementations of `AstVisitor` must now provide `visitContainsNode`, `visitStartsWithNode`, and `visitEndsWithNode`. Each node provides the target field in `field` and the literal search string in `text`.
 
 ```typescript
-export interface Visitor<T = void> {
+export interface AstVisitor<T = void> {
   visitLiteralNode(literalNode: LiteralNode): T;
   visitNotNode(notNode: NotNode): T;
   visitComparisonNode(comparisonNode: ComparisonNode): T;
+  visitContainsNode(node: ContainsNode): T;
+  visitStartsWithNode(node: StartsWithNode): T;
+  visitEndsWithNode(node: EndsWithNode): T;
   visitLogicalNode(logicalNode: LogicalNode): T;
   visitArrayNode(arrayNode: ArrayNode): T;
   visitInNode(inNode: InNode): T;

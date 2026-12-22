@@ -223,10 +223,19 @@ Output:
 |      `$nin`       | `NOT (... IN ($1, ...))`  |
 |     `$isNull`     | `is NULL` / `is NOT NULL` |
 |    `$between`     | `BETWEEN ... AND ...`     |
+|    `$contains`    | `LIKE` with `%text%`       |
+|   `$startsWith`   | `LIKE` with `text%`        |
+|    `$endsWith`    | `LIKE` with `%text`        |
 |      `$and`       | `AND`                     |
 |       `$or`       | `OR`                      |
 |      `$not`       | `NOT (...)`               |
 |      `$nor`       | `NOT (... OR ...)`        |
+
+### Literal text matching
+
+Pass a non-empty string to `$contains`, `$startsWith`, or `$endsWith`. The adapter uses `COLLATE "C"` for case-sensitive and accent-sensitive matching on text columns.
+
+The adapter adds wildcards to the bound parameter and escapes literal `%`, `_`, and `!` with `ESCAPE '!'`. For example, searching for `50%` with `$contains` binds `%50!%%`. The percent sign after `50` must appear in the stored text.
 
 ## API
 

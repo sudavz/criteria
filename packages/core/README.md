@@ -43,7 +43,7 @@ Operations are actions performed on a field or value, such as comparing values f
 }
 ```
 
-> **Note:** To reference another field as a value, prefix the string with `$`, e.g., `"$username"`
+For comparisons, prefix a field reference with `$`, as in `"$username"`. The three text operators always treat their input as literal text, including a leading `$`.
 
 You can combine multiple fields in the same filter object. They are joined with an implicit AND, so all conditions must be true.
 
@@ -59,6 +59,11 @@ You can combine multiple fields in the same filter object. They are joined with 
 |   `$lt`    |          Checks that a value is less than another          |
 |   `$in`    |   Checks if a value is contained within a list of values   |
 |   `$nin`   | Checks if a value is not contained within a list of values |
+| `$contains` | Matches text anywhere in the field |
+| `$startsWith` | Matches text at the beginning of the field |
+| `$endsWith` | Matches text at the end of the field |
+
+Text operators accept a non-empty string and preserve whitespace. Matching is case-sensitive and accent-sensitive. For example, `report.pdf` starts with `report`, contains `port`, and ends with `.pdf`.
 
 **Examples:**
 
@@ -257,6 +262,10 @@ A query adapter translates a `Criteria` instance into the query format a data so
 ### Official adapters
 
 - **[PostgreSQL](https://github.com/sudavz/criteria/blob/main/packages/adapters/postgres/README.md)** (`@criteria-ts/postgres-adapter`) generates parameterized SQL clauses and returns the values separately. It supports field mapping, table aliases, and pagination by page number or cursor.
+
+### Updating custom adapters
+
+**Breaking change for adapter authors.** Implementations of `AstVisitor` must now provide `visitContainsNode`, `visitStartsWithNode`, and `visitEndsWithNode`. Each node provides the target field in `field` and the literal search string in `text`.
 
 ## Development
 
