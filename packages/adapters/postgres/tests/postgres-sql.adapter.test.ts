@@ -85,6 +85,39 @@ describe('postgresSqlAdapter', () => {
         expectedValues: [],
       },
       {
+        description: '$contains with a literal field-like string',
+        filter: { author: { $contains: '$coAuthor' } },
+        expectedWhere: `("author" COLLATE "C" LIKE $1 ESCAPE '!')`,
+        expectedValues: ['%$coAuthor%'],
+      },
+      {
+        description: '$startsWith with punctuation and wildcards',
+        filter: { author: { $startsWith: "O'Brien!_50%" } },
+        expectedWhere: `("author" COLLATE "C" LIKE $1 ESCAPE '!')`,
+        expectedValues: ["O'Brien!!!_50!%%"],
+      },
+      {
+        description: '$endsWith with a literal backslash and whitespace',
+        filter: { author: { $endsWith: ' \\Draft ' } },
+        expectedWhere: `("author" COLLATE "C" LIKE $1 ESCAPE '!')`,
+        expectedValues: ['% \\Draft '],
+      },
+      {
+        description: '$nor across all three text operators',
+        filter: {
+          $nor: [
+            { author: { $startsWith: 'A' } },
+            { author: { $contains: 'li' } },
+            { author: { $endsWith: 'e' } },
+          ],
+        },
+        expectedWhere:
+          `(NOT ("author" COLLATE "C" LIKE $1 ESCAPE '!' OR ` +
+          `"author" COLLATE "C" LIKE $2 ESCAPE '!' OR ` +
+          `"author" COLLATE "C" LIKE $3 ESCAPE '!'))`,
+        expectedValues: ['A%', '%li%', '%e'],
+      },
+      {
         description: '$in operator with literals and field reference',
         filter: { author: { $in: ['Le Guin', '$coAuthor'] } },
         expectedWhere: '("author" IN ($1, "coAuthor"))',
@@ -189,6 +222,30 @@ describe('postgresSqlAdapter', () => {
         });
       },
     );
+  });
+
+  it('preserves field mappings and cursor parameters with nested text filters', () => {
+    const criteria = Criteria.create<Book>({
+      filter: {
+        active: { $eq: true },
+        $or: [
+          { author: { $contains: '100%' } },
+          { $not: { coAuthor: { $endsWith: '_test' } } },
+        ],
+      },
+      pagination: { cursor: [['id', 42, 'ASC']] },
+      limit: 10,
+    });
+
+    const result = postgresSqlAdapter(criteria, {
+      defaultAlias: 'b',
+      fieldMap: { coAuthor: { alias: 'a', field: 'full_name' } },
+    });
+
+    expect(result.sql.where).toBe(
+      `(b."active" = $1 AND (b."author" COLLATE "C" LIKE $2 ESCAPE '!' OR NOT (a."full_name" COLLATE "C" LIKE $3 ESCAPE '!'))) AND (b."id" > $4)`,
+    );
+    expect(result.values).toEqual([true, '%100!%%', '%!_test', 42]);
   });
 
   describe('orderBy and limit', () => {
