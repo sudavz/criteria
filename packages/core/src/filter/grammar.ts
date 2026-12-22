@@ -21,6 +21,13 @@ export type ComparisonOperand<T> = Partial<{
 
 export type ComparisonOperator = keyof ComparisonOperand<ValidValueTypes>;
 
+export type TextMatchOperand<T> = Partial<
+  Record<
+    '$contains' | '$startsWith' | '$endsWith',
+    T extends string ? string : never
+  >
+>;
+
 export type InOperand = Partial<{
   /**
    * Shorthand to negate an `$in` expression,
@@ -54,13 +61,18 @@ export interface BetweenOperand<T> {
 }
 
 export type RightSideOperand<T> = Partial<
-  InOperand & ComparisonOperand<T> & IsNullOperand & BetweenOperand<T>
+  InOperand &
+    ComparisonOperand<T> &
+    TextMatchOperand<T> &
+    IsNullOperand &
+    BetweenOperand<T>
 >;
 
 export type OperationFieldExpression<T> = Partial<{
   [K in keyof T]:
     | BetweenOperand<T[K] extends undefined ? LiteralExpression : T[K]>
     | ComparisonOperand<T extends object ? T[K] : ValidValueTypes>
+    | TextMatchOperand<T[K]>
     | IsNullOperand
     | InOperand;
 }>;

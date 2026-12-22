@@ -21,6 +21,9 @@ export interface NotNode extends Node {
   expression:
     | LogicalNode
     | ComparisonNode
+    | ContainsNode
+    | StartsWithNode
+    | EndsWithNode
     | FieldNode
     | InNode
     | NotNode
@@ -33,6 +36,24 @@ export interface ComparisonNode extends Node {
   left: ExpressionNode;
   operator: NodeComparisonOperator;
   right: ExpressionNode;
+}
+
+export interface ContainsNode extends Node {
+  kind: 'ContainsNode';
+  field: FieldNode;
+  text: string;
+}
+
+export interface StartsWithNode extends Node {
+  kind: 'StartsWithNode';
+  field: FieldNode;
+  text: string;
+}
+
+export interface EndsWithNode extends Node {
+  kind: 'EndsWithNode';
+  field: FieldNode;
+  text: string;
 }
 
 export interface FieldNode extends Node {
@@ -75,6 +96,9 @@ export type ExpressionNode =
   | FieldNode
   | LogicalNode
   | ComparisonNode
+  | ContainsNode
+  | StartsWithNode
+  | EndsWithNode
   | InNode
   | NotNode
   | ArrayNode

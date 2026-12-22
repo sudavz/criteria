@@ -18,6 +18,9 @@ const mapLogicOperatorsToSql: Record<Ast.NodeLogicalOperator, string> = {
 const validNodesInLogicStatment = new Set<string>([
   'LogicalNode',
   'ComparisonNode',
+  'ContainsNode',
+  'StartsWithNode',
+  'EndsWithNode',
   'InNode',
   'NotNode',
   'FieldNode',
@@ -33,6 +36,9 @@ const withoutWrap = new Set<string>([
   'ExistsNode',
   'NotNode',
   'ComparisonNode',
+  'ContainsNode',
+  'StartsWithNode',
+  'EndsWithNode',
 ]);
 
 export type ResolveField = (field: string) => string;
@@ -75,6 +81,30 @@ export class PostgresSQLAstVisitor implements AstVisitor<string> {
       withoutWrap.has(comparisonNode.right.kind)
       ? statment
       : wrappStatment(statment);
+  }
+
+  visitContainsNode(node: Ast.ContainsNode): string {
+    return this.like(node.field, node.text, '%', '%');
+  }
+
+  visitStartsWithNode(node: Ast.StartsWithNode): string {
+    return this.like(node.field, node.text, '', '%');
+  }
+
+  visitEndsWithNode(node: Ast.EndsWithNode): string {
+    return this.like(node.field, node.text, '%', '');
+  }
+
+  private like(
+    field: Ast.FieldNode,
+    text: string,
+    prefix: string,
+    suffix: string,
+  ): string {
+    const column = field.accept(this);
+    const escaped = text.replace(/[!%_]/g, '!$&');
+    const index = this.valuesParams.push(prefix + escaped + suffix);
+    return `${column} COLLATE "C" LIKE $${index} ESCAPE '!'`;
   }
 
   visitLogicalNode(logicalNode: Ast.LogicalNode): string {
