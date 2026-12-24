@@ -1,6 +1,6 @@
 {
   "name": "@criteria-ts/postgres-adapter",
-  "version": "0.1.0-alpha.0",
+  "version": "0.1.0-alpha.1",
   "description": "Adapter to translate from Criteria to PostgresSql",
   "license": "MIT",
   "author": "David Suarez sudavz@proton.me",
