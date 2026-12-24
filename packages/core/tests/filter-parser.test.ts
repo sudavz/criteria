@@ -403,6 +403,57 @@ describe('FilterParser', () => {
     );
   });
 
+  describe('text match expressions', () => {
+    describe.each([
+      { operator: '$contains', kind: 'ContainsNode' },
+      { operator: '$startsWith', kind: 'StartsWithNode' },
+      { operator: '$endsWith', kind: 'EndsWithNode' },
+    ])(
+      '$operator',
+      ({ operator, kind }) => {
+        it.for(['$name', '$100', ' ', '  a.b%_  ', 'café'])(
+          'preserves the literal text "%s"',
+          (text) => {
+            const node = filterParser({ name: { [operator]: text } });
+
+            expect(node).toMatchObject({
+              kind,
+              field: { kind: 'FieldNode', value: 'name' },
+              text,
+            });
+            expect(Object.isFrozen(node)).toBe(true);
+          },
+        );
+
+        it.for(['', null, undefined, 0, true, ['abc'], { $eq: 'abc' }])(
+          'rejects %j as a text operand',
+          (value) => {
+            const input = { name: { [operator]: value } };
+            expect(() => filterParser(input as Expression)).toThrow(
+              InvalidExpression,
+            );
+          },
+        );
+      },
+    );
+
+    it('combines text matches on one field with an implicit AND', () => {
+      const node = filterParser({
+        name: { $startsWith: 'A', $contains: 'li', $endsWith: 'e' },
+      });
+
+      expect(node).toMatchObject({
+        kind: 'LogicalNode',
+        operator: '&&',
+        expressions: [
+          { kind: 'StartsWithNode', text: 'A' },
+          { kind: 'ContainsNode', text: 'li' },
+          { kind: 'EndsWithNode', text: 'e' },
+        ],
+      });
+    });
+  });
+
   describe('not expressions', () => {
     it.for([
       {},

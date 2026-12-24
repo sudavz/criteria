@@ -26,6 +26,46 @@ export function buildComparisonNode(
   return Object.freeze(obj);
 }
 
+export function buildContainsNode(
+  field: Ast.FieldNode,
+  text: string,
+): Ast.ContainsNode {
+  const obj: Ast.ContainsNode = {
+    kind: 'ContainsNode',
+    field,
+    text,
+    accept: <T>(astVisitor: AstVisitor<T>) => astVisitor.visitContainsNode(obj),
+  };
+  return Object.freeze(obj);
+}
+
+export function buildStartsWithNode(
+  field: Ast.FieldNode,
+  text: string,
+): Ast.StartsWithNode {
+  const obj: Ast.StartsWithNode = {
+    kind: 'StartsWithNode',
+    field,
+    text,
+    accept: <T>(astVisitor: AstVisitor<T>) =>
+      astVisitor.visitStartsWithNode(obj),
+  };
+  return Object.freeze(obj);
+}
+
+export function buildEndsWithNode(
+  field: Ast.FieldNode,
+  text: string,
+): Ast.EndsWithNode {
+  const obj: Ast.EndsWithNode = {
+    kind: 'EndsWithNode',
+    field,
+    text,
+    accept: <T>(astVisitor: AstVisitor<T>) => astVisitor.visitEndsWithNode(obj),
+  };
+  return Object.freeze(obj);
+}
+
 export function buildLogicalNode(
   operator: Ast.NodeLogicalOperator,
   expressions: Ast.LogicalNode['expressions'],

@@ -4,12 +4,15 @@ import {
   buildArrayNode,
   buildBetweenNode,
   buildComparisonNode,
+  buildContainsNode,
+  buildEndsWithNode,
   buildFieldNode,
   buildInNode,
   buildIsNullNode,
   buildLiteralNode,
   buildLogicalNode,
   buildNotNode,
+  buildStartsWithNode,
 } from './node-builders.js';
 import * as Grammar from './grammar.js';
 
@@ -25,6 +28,12 @@ const mapComparisonOperator: Record<
   $lte: '<=',
 };
 
+const textMatchBuilders = {
+  $contains: buildContainsNode,
+  $startsWith: buildStartsWithNode,
+  $endsWith: buildEndsWithNode,
+};
+
 const mapLogicalOperator: Record<
   Grammar.LogicalOperator,
   Ast.NodeLogicalOperator
@@ -37,6 +46,9 @@ const mapLogicalOperator: Record<
 const nodesWithBooleanReturn = new Set<string>([
   'LogicalNode',
   'ComparisonNode',
+  'ContainsNode',
+  'StartsWithNode',
+  'EndsWithNode',
   'InNode',
   'NotNode',
   'FieldNode',
@@ -233,6 +245,24 @@ export default function filterParser<
               mapComparisonOperator[operator as Grammar.ComparisonOperator],
               parse(expressionInput, recursionDepth + 1),
             ),
+          );
+          continue;
+        }
+
+        if (
+          operator === '$contains' ||
+          operator === '$startsWith' ||
+          operator === '$endsWith'
+        ) {
+          const text = operation[operator];
+          if (typeof text !== 'string' || text.length === 0) {
+            throw new InvalidExpression(
+              `${operator} requires a non-empty string`,
+              input,
+            );
+          }
+          rootNodes.push(
+            textMatchBuilders[operator](buildFieldNode(key), text),
           );
           continue;
         }

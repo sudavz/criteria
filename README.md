@@ -43,22 +43,25 @@ Operations are actions performed on a field or value, such as comparing values f
 }
 ```
 
-> **Note:** To reference another field as a value, prefix the string with `$`, e.g., `"$username"`
+For comparisons, prefix a field reference with `$`, as in `"$username"`. `$contains`, `$startsWith`, and `$endsWith` accept non-empty literal strings, including text that starts with `$`.
 
 You can combine multiple fields in the same filter object. They are joined with an implicit AND, so all conditions must be true.
 
-|  Operator  |                        Description                         |
-| :--------: | :--------------------------------------------------------: |
-| `$between` |        Checks if a value is within a specific range        |
-| `$isNull`  |              Checks if a value is null or not              |
-|   `$eq`    |          Checks that a value is equal to another           |
-|   `$ne`    |        Checks that a value is not equal to another         |
-|   `$gte`   |  Checks that a value is greater than or equal to another   |
-|   `$gt`    |        Checks that a value is greater than another         |
-|   `$lte`   |    Checks that a value is less than or equal to another    |
-|   `$lt`    |          Checks that a value is less than another          |
-|   `$in`    |   Checks if a value is contained within a list of values   |
-|   `$nin`   | Checks if a value is not contained within a list of values |
+|   Operator    |                        Description                         |
+| :-----------: | :--------------------------------------------------------: |
+|  `$between`   |        Checks if a value is within a specific range        |
+|   `$isNull`   |              Checks if a value is null or not              |
+|     `$eq`     |          Checks that a value is equal to another           |
+|     `$ne`     |        Checks that a value is not equal to another         |
+|    `$gte`     |  Checks that a value is greater than or equal to another   |
+|     `$gt`     |        Checks that a value is greater than another         |
+|    `$lte`     |    Checks that a value is less than or equal to another    |
+|     `$lt`     |          Checks that a value is less than another          |
+|     `$in`     |   Checks if a value is contained within a list of values   |
+|    `$nin`     | Checks if a value is not contained within a list of values |
+|  `$contains`  |         Checks if a string contains the given text         |
+| `$startsWith` |       Checks if a string starts with the given text        |
+|  `$endsWith`  |        Checks if a string ends with the given text         |
 
 **Examples:**
 
@@ -95,6 +98,24 @@ You can combine multiple fields in the same filter object. They are joined with 
 ```typescript
 {
   lapTime: { $lt: '$personalBest' },
+}
+```
+
+```typescript
+{
+  title: { $contains: 'guide' },
+}
+```
+
+```typescript
+{
+  username: { $startsWith: 'alex' },
+}
+```
+
+```typescript
+{
+  email: { $endsWith: '@example.com' },
 }
 ```
 
@@ -244,27 +265,19 @@ const postsCriteria = Criteria.create({
 
 > **Note:** If you serialize the cursor before exposing it to external layers, you must remember to deserialize it before constructing your Criteria object.
 
-## Filter interpretation
+## Query adapters
 
-Filter expressions are parsed into an Abstract Syntax Tree (AST) composed of strongly-typed nodes. Each node implements the double-dispatch `accept` method to support AST traversal, interpretation, and transformation into target query formats (such as SQL or query dialect generators).
+A query adapter translates a `Criteria` instance into the query format a data source expects. This lets your application describe which records to retrieve using domain field names while keeping storage-specific details in the data access layer.
 
-The `Visitor<T>` interface defines visit methods for each AST node:
+### How it works
 
-```typescript
-export interface Visitor<T = void> {
-  visitLiteralNode(literalNode: LiteralNode): T;
-  visitNotNode(notNode: NotNode): T;
-  visitComparisonNode(comparisonNode: ComparisonNode): T;
-  visitLogicalNode(logicalNode: LogicalNode): T;
-  visitArrayNode(arrayNode: ArrayNode): T;
-  visitInNode(inNode: InNode): T;
-  visitFieldNode(fieldNode: FieldNode): T;
-  visitIsNullNode(isNullNode: IsNullNode): T;
-  visitBetweenNode(betweenNode: BetweenNode): T;
-}
-```
+1. **Core.** Use `Criteria.create` to define and validate filters, sort order, pagination, and limits.
+2. **Query adapter.** Pass the resulting `Criteria` instance to the adapter. It builds the parts of the query that depend on your criteria. For example, it can map a domain field such as `publicationDate` to a stored field named `publication_date`.
+3. **Database client.** Use the adapter's output to complete the query. The client executes the query and returns the matching records.
 
-> **Note:** All AST node interfaces extend the base `Node` interface and are available under the `Ast` namespace.
+### Official adapters
+
+- **[PostgreSQL](https://github.com/sudavz/criteria/blob/main/packages/adapters/postgres/README.md)** (`@criteria-ts/postgres-adapter`) generates parameterized SQL clauses and returns the values separately. It supports field mapping, table aliases, and pagination by page number or cursor.
 
 ## Development
 

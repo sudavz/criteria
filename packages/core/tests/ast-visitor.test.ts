@@ -4,12 +4,15 @@ import {
   buildArrayNode,
   buildBetweenNode,
   buildComparisonNode,
+  buildContainsNode,
+  buildEndsWithNode,
   buildFieldNode,
   buildInNode,
   buildIsNullNode,
   buildLiteralNode,
   buildLogicalNode,
   buildNotNode,
+  buildStartsWithNode,
 } from '../src/filter/node-builders';
 
 describe('Ast visitor suit test', () => {
@@ -26,6 +29,9 @@ describe('Ast visitor suit test', () => {
   const visitComparisonNode = vi.fn(
     (comparisonNode: Ast.ComparisonNode) => comparisonNode.kind,
   );
+  const visitContainsNode = vi.fn((node: Ast.ContainsNode) => node.kind);
+  const visitStartsWithNode = vi.fn((node: Ast.StartsWithNode) => node.kind);
+  const visitEndsWithNode = vi.fn((node: Ast.EndsWithNode) => node.kind);
   const visitArrayNode = vi.fn((arrayNode: Ast.ArrayNode) => arrayNode.kind);
 
   const visitNotNode = vi.fn((notNode: Ast.NotNode) => notNode.kind);
@@ -45,6 +51,9 @@ describe('Ast visitor suit test', () => {
     visitFieldNode,
     visitLogicalNode,
     visitComparisonNode,
+    visitContainsNode,
+    visitStartsWithNode,
+    visitEndsWithNode,
     visitArrayNode,
     visitNotNode,
     visitInNode,
@@ -57,6 +66,9 @@ describe('Ast visitor suit test', () => {
     visitFieldNode.mockClear();
     visitLogicalNode.mockClear();
     visitComparisonNode.mockClear();
+    visitContainsNode.mockClear();
+    visitStartsWithNode.mockClear();
+    visitEndsWithNode.mockClear();
     visitArrayNode.mockClear();
     visitNotNode.mockClear();
     visitInNode.mockClear();
@@ -117,6 +129,21 @@ describe('Ast visitor suit test', () => {
       node: buildComparisonNode(buildLiteralNode(1), '<=', buildLiteralNode(2)),
       visitMethod: visitComparisonNode,
       description: 'ComparisonNode',
+    },
+    {
+      node: buildContainsNode(buildFieldNode('title'), 'book'),
+      visitMethod: visitContainsNode,
+      description: 'ContainsNode',
+    },
+    {
+      node: buildStartsWithNode(buildFieldNode('title'), 'book'),
+      visitMethod: visitStartsWithNode,
+      description: 'StartsWithNode',
+    },
+    {
+      node: buildEndsWithNode(buildFieldNode('title'), 'book'),
+      visitMethod: visitEndsWithNode,
+      description: 'EndsWithNode',
     },
     {
       node: buildIsNullNode(true, buildFieldNode('email')),

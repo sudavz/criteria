@@ -6,12 +6,15 @@ const {
   buildArrayNode,
   buildBetweenNode,
   buildComparisonNode,
+  buildContainsNode,
+  buildEndsWithNode,
   buildFieldNode,
   buildInNode,
   buildIsNullNode,
   buildLiteralNode,
   buildLogicalNode,
   buildNotNode,
+  buildStartsWithNode,
 } = NodeBuilders;
 
 describe('PostgresSQLAstVisitor', () => {
@@ -110,6 +113,24 @@ describe('PostgresSQLAstVisitor', () => {
       expect(sql).toBe('(a = $1 AND b = $2 = $3)');
       expect(valuesParams).toStrictEqual([1, 2, true]);
     });
+  });
+
+  describe('text match nodes', () => {
+    it.for([
+      { build: buildContainsNode, pattern: '%A!_!%!!%' },
+      { build: buildStartsWithNode, pattern: 'A!_!%!!%' },
+      { build: buildEndsWithNode, pattern: '%A!_!%!!' },
+    ] as const)(
+      'escapes literal wildcards and the escape character in $pattern',
+      ({ build, pattern }) => {
+        const values: unknown[] = [123];
+        const visitor = new PostgresSQLAstVisitor(values);
+        const node = build(buildFieldNode('name'), 'A_%!');
+
+        expect(node.accept(visitor)).toBe(`name COLLATE "C" LIKE $2 ESCAPE '!'`);
+        expect(values).toEqual([123, pattern]);
+      },
+    );
   });
 
   describe('array and in nodes', () => {

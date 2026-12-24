@@ -223,6 +223,9 @@ Output:
 |      `$nin`       | `NOT (... IN ($1, ...))`  |
 |     `$isNull`     | `is NULL` / `is NOT NULL` |
 |    `$between`     | `BETWEEN ... AND ...`     |
+|    `$contains`    | `LIKE` with `%text%`       |
+|   `$startsWith`   | `LIKE` with `text%`        |
+|    `$endsWith`    | `LIKE` with `%text`        |
 |      `$and`       | `AND`                     |
 |       `$or`       | `OR`                      |
 |      `$not`       | `NOT (...)`               |
